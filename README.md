@@ -56,8 +56,11 @@ Next.js uses the supported Webpack/PostCSS build path. Tailwind provides utiliti
 - All product SVGs are original illustrations created for this assignment; no external photos, fonts or image services are required. See [asset notes](docs/assets.md).
 - Shopify is a written proposal only: [one-page PDF](docs/shopify-design.pdf) ([editable HTML](docs/shopify-design.html)). No live store changes.
 
-## Review and interview preparation
+## Design decisions
 
-Read [the personal walkthrough](docs/walkthrough.md), then explain the data flow without reading it. Validate the real Stripe test flow using [the final checklist](docs/verification.md). AI tools assisted implementation; understanding and final review remain the candidate's responsibility.
+- Server-rendered catalog pages keep most of the shop static. Small client components handle cart interactions.
+- React context is enough for one shared cart; local storage preserves it without introducing accounts or a database.
+- Integer cents keep the UI and checkout totals consistent. The server rebuilds Stripe line items from the catalog because browser data can be changed.
+- The Shopify proposal is separate from the storefront: it describes a merchant integration without pretending to implement a real sync service.
 
-This repository is local. No remote, live demo or employer submission has been created. Publish to GitHub only after your final review, without secrets. Employer deadline: **Monday, 21 December 2026**.
+See [the walkthrough](docs/walkthrough.md) for the file map and [verification](docs/verification.md) for results and the remaining hosted Stripe check. AI tools assisted implementation and testing.

@@ -16,7 +16,7 @@ Results are recorded honestly below after running the checks. Stripe SDK mocks t
 
 ## Production build
 
-`npm run build` passed with Next.js 16.5.1 using Webpack/PostCSS. Ten product detail paths are prerendered; checkout and confirmation run on the server. The environment restricted Turbopack's CSS worker, so the project uses the supported alternative. This environment also required an approved shell execution for build/browser child processes; the project scripts contain no sandbox workarounds.
+`npm run build` passed with Next.js 16.5.1 using Webpack/PostCSS. Ten product detail paths are prerendered; checkout and confirmation run on the server. Webpack/PostCSS is used as the supported build path because Turbopack's CSS worker could not run in the development environment.
 
 ## Desktop and mobile browsers
 
@@ -30,7 +30,7 @@ The PDF is **one A4 page**. Its rendered page was inspected for clipping, overla
 
 ## Dependency and repository checks
 
-`npm audit` reported **zero vulnerabilities** at verification time. Formatting and Git whitespace checks passed. `.env.example` is included; no real Stripe secret was supplied or saved. `.env.local`, dependencies, build output and test artifacts are ignored. The repository is local with no remote and has not been submitted.
+`npm audit` reported **zero vulnerabilities** at verification time. Formatting and Git whitespace checks passed. `.env.example` is included; no real Stripe secret was supplied or saved. `.env.local`, dependencies, build output and test artifacts are ignored. No employer submission has been sent.
 
 ## Stripe test checkout — manual check still required
 
@@ -45,11 +45,11 @@ No Stripe test secret was supplied to this task. The real hosted redirect, card 
 
 Official references: [Stripe test cards](https://docs.stripe.com/testing), [hosted Checkout](https://docs.stripe.com/checkout/quickstart), [session creation](https://docs.stripe.com/api/checkout/sessions/create).
 
-## Before creating a GitHub repository or submitting
+## Final review before submission
 
 - Review the design, assumptions, code and one-page Shopify proposal.
 - Complete the real test Checkout steps above and record the result.
 - Practise the walkthrough until you can explain it without notes.
 - Confirm `.env.local`, `node_modules`, `.next` and test artifacts are not tracked.
-- Review `git diff` and `git status`; create a private/public remote only after final approval. No remote is configured by this task.
+- Review `git diff` and `git status`; ensure the hiring team can access the submitted repository link.
 - Employer deadline: Monday, 21 December 2026. No submission has been sent.
