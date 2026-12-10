@@ -54,3 +54,5 @@ export function validateCheckout(value: unknown) {
   });
   return { isMember, lines };
 }
+
+export type CheckoutQuote = ReturnType<typeof validateCheckout>;

@@ -12,7 +12,7 @@ Results are recorded honestly below after running the checks. Stripe SDK mocks t
 
 ## Unit and API tests
 
-`npm test`: **27 tests passed across 4 files**. Covers regular/member prices, empty cart, add/update/remove, stock limits, corrupt storage, invalid cart/SKU/quantity, duplicate SKUs, injected prices, Origin checks, malformed JSON, missing/live keys, gateway errors and confirmation rules. Stripe calls are mocked.
+`npm test`: **30 tests passed across 4 files**. Covers regular/member prices, empty cart, add/update/remove, stock limits, corrupt storage, invalid cart/SKU/quantity, duplicate SKUs, injected prices, Origin checks, malformed JSON, missing/live keys, gateway errors and confirmation rules. Stripe calls are mocked. Additional tests cover explicit demo mode, trusted demo prices, shared validation and prevention of client-controlled simulation.
 
 ## Production build
 
@@ -23,6 +23,10 @@ Results are recorded honestly below after running the checks. Stripe SDK mocks t
 `npm run test:e2e`: **10 tests passed**, five per Chromium project at desktop and iPhone 13 mobile emulation. These cover catalog/detail navigation, unavailable products, membership toggling, stock boundaries, decrement/removal, reload persistence, empty bag, cancellation-return UI, recoverable checkout errors, corrupt storage, missing products, unverified success and direct invalid API requests. The cancelled return is simulated locally; no real Stripe cancellation round trip was tested. Mobile emulation is not a physical iPhone/Safari test.
 
 Desktop and 390px mobile listing screenshots were captured and visually inspected. A further listing/detail/cart sweep at 320, 390, 768 and 1440px found no horizontal overflow or uncaught page errors. No horizontal overflow was found in the scripted viewport checks. No uncaught page error appeared during the listing captures. Cart and detail screens were also inspected during final review.
+
+## Optional demo checkout browsers
+
+`npm run test:e2e:demo`: **4 tests passed**, two per desktop/mobile Chromium project. The separate server uses `CHECKOUT_MODE=demo` on port 3001. Tests cover regular/member demo totals, explicit simulation labelling, keyboard focus, back navigation, no-payment confirmation, clearing the bag and invalid stock requests. The demo checkout and confirmation were also captured and visually inspected at 320, 390, 768 and 1440px, with no horizontal overflow or uncaught page errors. This does not exercise Stripe-hosted Checkout.
 
 ## Shopify document
 

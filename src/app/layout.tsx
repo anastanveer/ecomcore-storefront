@@ -34,7 +34,7 @@ export default function RootLayout({
               <p className="footer-note">
                 A fictional storefront · EcomCore assignment
                 <br />
-                Mock stock. Stripe test payments only.
+                Mock stock. No real payments.
                 <br />
                 No real orders or deliveries.
               </p>

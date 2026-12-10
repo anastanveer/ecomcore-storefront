@@ -16,6 +16,7 @@ function request(body: unknown, origin = "http://localhost:3000") {
 }
 const cart = { items: [{ sku: "FRM-001", quantity: 2 }], isMember: true };
 beforeEach(() => {
+  vi.stubEnv("CHECKOUT_MODE", "stripe");
   vi.stubEnv("SITE_URL", "http://localhost:3000");
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_fake_unit_test");
   create.mockReset();
@@ -98,5 +99,58 @@ describe("checkout HTTP boundary", () => {
       url: "https://checkout.stripe.com/live",
     });
     expect((await POST(request(cart))).status).toBe(502);
+  });
+});
+
+describe("explicit demo mode", () => {
+  it("returns a server-priced quote without contacting Stripe", async () => {
+    vi.stubEnv("CHECKOUT_MODE", "demo");
+    vi.stubEnv("STRIPE_SECRET_KEY", "");
+    const response = await POST(
+      request({
+        ...cart,
+        items: [{ sku: "FRM-001", quantity: 2, unitAmount: 1 }],
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      mode: "demo",
+      quote: {
+        isMember: true,
+        lines: [
+          {
+            sku: "FRM-001",
+            name: "Arc ceramic mug",
+            quantity: 2,
+            unitAmount: 2200,
+          },
+        ],
+      },
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+  it("keeps stock and request validation in simulation", async () => {
+    vi.stubEnv("CHECKOUT_MODE", "demo");
+    expect(
+      (
+        await POST(
+          request({
+            items: [{ sku: "FRM-005", quantity: 1 }],
+            isMember: false,
+          }),
+        )
+      ).status,
+    ).toBe(400);
+    expect((await POST(request(cart, "https://evil.example"))).status).toBe(
+      403,
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
+  it("cannot be enabled by client input or by a missing Stripe key", async () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "");
+    expect(
+      (await POST(request({ ...cart, mode: "demo", demo: true }))).status,
+    ).toBe(503);
+    expect(create).not.toHaveBeenCalled();
   });
 });

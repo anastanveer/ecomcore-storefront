@@ -49,6 +49,10 @@ Stripe hosts payment collection. Cancellation returns to the bag. Success retrie
 
 The redirect is not fulfilment. Production needs signed Stripe webhooks, durable orders and idempotent fulfilment. No real order or inventory decrement is claimed. A real hosted test payment remains unverified until a test key is configured.
 
+## Optional checkout simulation
+
+`CHECKOUT_MODE=demo` is a separate, server-controlled review mode. The checkout API validates the same cart inputs, then returns a quote instead of calling Stripe. `demo-checkout.tsx` shows those prices, a simulated confirmation and a clear no-payment notice. It collects no card details, creates no real order and keeps confirmation only in component state. Switching the environment back to `stripe` restores the actual hosted test checkout. A missing Stripe key never silently activates simulation. Explain both modes accurately; the simulation does not verify the Stripe integration.
+
 ## Shopify design decisions
 
 The app queues central changes and uses the GraphQL Admin API. Stable central IDs map to Shopify product/variant/inventory IDs. Inventory is per item and location, so warehouse mapping is explicit. Regular prices use variant prices; a member-price metafield stores data but does not enforce a checkout discount.

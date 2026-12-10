@@ -30,6 +30,10 @@ export async function POST(request: Request) {
       );
     }
     const { lines, isMember } = validateCheckout(body);
+    // Simulation is opt-in server configuration, never a client-controlled fallback.
+    if (process.env.CHECKOUT_MODE === "demo") {
+      return NextResponse.json({ mode: "demo", quote: { lines, isMember } });
+    }
     const session = await getStripe().checkout.sessions.create({
       mode: "payment",
       allowed_payment_method_types: ["card"],
@@ -47,7 +51,7 @@ export async function POST(request: Request) {
     });
     if (session.livemode || !session.url)
       throw new Error("Expected a test checkout session.");
-    return NextResponse.json({ url: session.url });
+    return NextResponse.json({ mode: "stripe", url: session.url });
   } catch (error) {
     if (error instanceof CheckoutValidationError)
       return NextResponse.json({ error: error.message }, { status: 400 });

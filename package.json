@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:e2e:demo": "playwright test --config=playwright.demo.config.ts"
   },
   "dependencies": {
     "next": "16.5.1",

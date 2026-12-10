@@ -1,4 +1,6 @@
 "use client";
+import type { CheckoutQuote } from "@/lib/checkout";
+import { DemoCheckout } from "./demo-checkout";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -6,9 +8,10 @@ import { useState } from "react";
 import { useCart } from "./cart-provider";
 import { cartTotals, formatMoney, unitPrice } from "@/lib/cart";
 import { getProduct } from "@/lib/products";
-export function CartPage() {
+export function CartPage({ demoMode = false }: { demoMode?: boolean }) {
   const { items, isMember, ready, storageWarning, updateQuantity, setMember } =
     useCart();
+  const [demoQuote, setDemoQuote] = useState<CheckoutQuote | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const params = useSearchParams();
@@ -27,6 +30,11 @@ export function CartPage() {
         throw new Error(
           data.error ?? "Checkout could not be started. Please try again.",
         );
+      if (data.mode === "demo" && demoMode) {
+        setDemoQuote(data.quote);
+        setPending(false);
+        return;
+      }
       const destination = new URL(data.url);
       if (
         destination.protocol !== "https:" ||
@@ -44,6 +52,9 @@ export function CartPage() {
     }
   }
   if (!ready) return <p role="status">Loading your bag…</p>;
+  if (demoQuote) {
+    return <DemoCheckout quote={demoQuote} onBack={() => setDemoQuote(null)} />;
+  }
   return (
     <>
       <div className="section-heading">
@@ -219,7 +230,11 @@ export function CartPage() {
               disabled={pending}
               onClick={checkout}
             >
-              {pending ? "Opening checkout…" : "Continue to test checkout"}
+              {pending
+                ? "Opening checkout…"
+                : demoMode
+                  ? "Continue to demo checkout"
+                  : "Continue to test checkout"}
               <span aria-hidden="true">↗</span>
             </button>
             {error && (
@@ -228,7 +243,9 @@ export function CartPage() {
               </p>
             )}
             <p className="small-note checkout-note">
-              Secure checkout with Stripe · Test mode only
+              {demoMode
+                ? "Simulated checkout · No payment collected"
+                : "Secure checkout with Stripe · Test mode only"}
               <br />
               No real payment, order or delivery. No tax is charged in this
               demo.
