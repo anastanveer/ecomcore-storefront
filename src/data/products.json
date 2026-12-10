@@ -1,0 +1,122 @@
+[
+  {
+    "sku": "FRM-001",
+    "name": "Arc ceramic mug",
+    "slug": "arc-ceramic-mug",
+    "category": "Kitchen",
+    "regularPrice": 2800,
+    "memberPrice": 2200,
+    "stock": 8,
+    "image": "/products/arc-ceramic-mug.svg",
+    "description": "A quiet moment, well made. A sculptural ceramic mug with a generous handle and a soft clay finish.",
+    "details": "Ceramic · 350 ml · Warm terracotta"
+  },
+  {
+    "sku": "FRM-002",
+    "name": "Ripple glass carafe",
+    "slug": "ripple-glass-carafe",
+    "category": "Kitchen",
+    "regularPrice": 4800,
+    "memberPrice": 3900,
+    "stock": 5,
+    "image": "/products/ripple-glass-carafe.svg",
+    "description": "For the everyday table. A gently ribbed glass carafe with a comfortable silhouette.",
+    "details": "Glass · 1 litre · Sage tint"
+  },
+  {
+    "sku": "FRM-003",
+    "name": "Sunday linen throw",
+    "slug": "sunday-linen-throw",
+    "category": "Living",
+    "regularPrice": 8900,
+    "memberPrice": 7200,
+    "stock": 3,
+    "image": "/products/sunday-linen-throw.svg",
+    "description": "A little softness for slow Sundays. A textured throw to keep close on the sofa.",
+    "details": "Linen blend · 130 × 170 cm · Oat"
+  },
+  {
+    "sku": "FRM-004",
+    "name": "Pebble catchall",
+    "slug": "pebble-catchall",
+    "category": "Living",
+    "regularPrice": 3200,
+    "memberPrice": 2600,
+    "stock": 12,
+    "image": "/products/pebble-catchall.svg",
+    "description": "A home for the little things. An organically shaped tray for keys, rings and daily rituals.",
+    "details": "Stoneware · 18 × 12 cm · Chalk"
+  },
+  {
+    "sku": "FRM-005",
+    "name": "Column table light",
+    "slug": "column-table-light",
+    "category": "Living",
+    "regularPrice": 12900,
+    "memberPrice": 10500,
+    "stock": 0,
+    "image": "/products/column-table-light.svg",
+    "description": "Warm light, simple lines. A compact table lamp for your favourite reading corner.",
+    "details": "Metal and fabric · 35 cm · Sand"
+  },
+  {
+    "sku": "FRM-006",
+    "name": "Everyday canvas tote",
+    "slug": "everyday-canvas-tote",
+    "category": "Everyday",
+    "regularPrice": 3600,
+    "memberPrice": 2900,
+    "stock": 7,
+    "image": "/products/everyday-canvas-tote.svg",
+    "description": "From market mornings to daily errands. A roomy canvas companion with comfortable straps.",
+    "details": "Cotton canvas · 38 × 42 cm · Natural"
+  },
+  {
+    "sku": "FRM-007",
+    "name": "Still stoneware vase",
+    "slug": "still-stoneware-vase",
+    "category": "Living",
+    "regularPrice": 5400,
+    "memberPrice": 4400,
+    "stock": 4,
+    "image": "/products/still-stoneware-vase.svg",
+    "description": "Made to hold a stem or stand alone. A rounded vase with a tactile matte finish.",
+    "details": "Stoneware · 22 cm · Rust"
+  },
+  {
+    "sku": "FRM-008",
+    "name": "Oak serving board",
+    "slug": "oak-serving-board",
+    "category": "Kitchen",
+    "regularPrice": 4200,
+    "memberPrice": 3400,
+    "stock": 6,
+    "image": "/products/oak-serving-board.svg",
+    "description": "An everyday centrepiece. A simple serving board with warm wood tones and rounded edges.",
+    "details": "Oak · 32 × 20 cm · Natural"
+  },
+  {
+    "sku": "FRM-009",
+    "name": "Soft cotton towel",
+    "slug": "soft-cotton-towel",
+    "category": "Everyday",
+    "regularPrice": 2400,
+    "memberPrice": 1900,
+    "stock": 10,
+    "image": "/products/soft-cotton-towel.svg",
+    "description": "Start the day softly. A generously textured hand towel with a gentle, absorbent weave.",
+    "details": "Cotton · 50 × 90 cm · Sage"
+  },
+  {
+    "sku": "FRM-010",
+    "name": "Dusk candle",
+    "slug": "dusk-candle",
+    "category": "Living",
+    "regularPrice": 3000,
+    "memberPrice": 2400,
+    "stock": 2,
+    "image": "/products/dusk-candle.svg",
+    "description": "A small ritual at the end of the day. A candle in a reusable, earth-toned vessel.",
+    "details": "Plant wax · 180 g · Cedar scent"
+  }
+]

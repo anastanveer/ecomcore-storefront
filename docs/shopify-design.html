@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Shopify synchronization proposal</title
+  ><style>
+    @page {
+      size: A4;
+      margin: 13mm 15mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      color: #293329;
+      font-size: 9.1pt;
+      line-height: 1.34;
+      margin: 0;
+    }
+    .eyebrow {
+      font-size: 8pt;
+      letter-spacing: 1.4px;
+      color: #67735b;
+      margin-bottom: 7px;
+    }
+    h1 {
+      font-size: 22pt;
+      font-weight: 500;
+      letter-spacing: -0.7px;
+      margin: 0 0 4px;
+    }
+    .sub {
+      font-size: 8.3pt;
+      color: #65705f;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #ced5c6;
+      margin-bottom: 13px;
+    }
+    section {
+      margin-bottom: 11px;
+      break-inside: avoid;
+    }
+    h2 {
+      font-size: 10pt;
+      margin: 0 0 4px;
+    }
+    p {
+      margin: 0;
+    }
+    a {
+      color: #384d3d;
+      text-decoration: underline;
+    }
+    .refs {
+      padding-top: 8px;
+      border-top: 1px solid #ced5c6;
+      font-size: 7.5pt;
+      line-height: 1.6;
+    }
+    .refs a {
+      display: inline;
+      margin-right: 10px;
+    }
+    .foot {
+      margin-top: 8px;
+      color: #65705f;
+      font-size: 7pt;
+    }
+  </style>
+  <body>
+    <div class="eyebrow">ECOMCORE / TECHNICAL DESIGN</div>
+    <h1>Central catalog → Shopify</h1>
+    <p class="sub">
+      Anas Tanveer · Architecture proposal · Official documentation checked 10
+      December 2026
+    </p>
+    <section>
+      <h2>App boundary and API</h2>
+      <p>
+        A merchant installs the Shopify app using OAuth. The backend stores
+        encrypted, shop-scoped tokens with minimum product/inventory/location
+        permissions; tokens never reach the storefront. Use GraphQL Admin API
+        2026-10, pinned and reviewed before expiry, rather than legacy REST.
+        Central changes enter a durable queue; workers serialize each
+        shop/product and record source version, job status and an audit trail.
+        This is a proposal only; the assignment does not connect to a real
+        store. [1]
+      </p>
+    </section>
+    <section>
+      <h2>Products, prices and locations</h2>
+      <p>
+        Persist central product/variant IDs mapped to Shopify product, variant
+        and inventory-item GIDs; use SKU for initial matching only and review
+        duplicates. Create with productSet; update only owned scalar fields and
+        use productVariantsBulkUpdate for variant prices. productSet replaces
+        supplied lists: never send a partial variants/media list that could
+        delete merchant entries. Map each central warehouse explicitly to a
+        Shopify location GID and activate inventory there. Sync regular price to
+        variant price; store member price in an app-owned variant metafield.
+        That metafield alone does not enforce discounts; Shopify member checkout
+        needs a separate eligibility/discount design. [2, 3]
+      </p>
+    </section>
+    <section>
+      <h2>Inventory without lost sales</h2>
+      <p>
+        When central inventory is authoritative, use inventorySetQuantities per
+        inventory-item/location with the expected changeFromQuantity and
+        required @idempotent(key: ...); reuse the same key and payload on
+        retries. A stale comparison pauses the write and triggers
+        reconciliation, never a blind overwrite. Ingest Shopify
+        order/cancellation and inventory events into central reservations before
+        publishing a new stock snapshot, so a recent sale is not restored.
+        Validate location mappings and quarantine unmatched items. [4, 5]
+      </p>
+    </section>
+    <section>
+      <h2>Protect merchant edits</h2>
+      <p>
+        Agree field ownership at onboarding. Central owns SKU, base/member
+        prices and mapped stock; merchants own title, description, SEO, media,
+        tags and collections. Seed descriptive fields on creation only. Store
+        the last synced value per owned field and compare base, latest Shopify
+        value and incoming central value before writing. If Shopify differs
+        unexpectedly, hold that field for human review: keep merchant override,
+        accept central, or change ownership. Omit merchant-owned fields
+        entirely. Re-read before narrow updates and verify afterwards; ordinary
+        product writes are not atomic compare-and-swap, so a race remains and
+        must be reconciled, not described as conflict-proof.
+      </p>
+    </section>
+    <section>
+      <h2>Webhooks and delivery safety</h2>
+      <p>
+        Subscribe to products/update, inventory_levels/update, relevant
+        order/cancellation topics and app/uninstalled. Verify
+        X-Shopify-Hmac-SHA256 using HMAC-SHA256 over the raw bytes and app
+        secret, with a timing-safe comparison before JSON parsing. Atomically
+        persist a deduplicated inbox entry keyed by shop + X-Shopify-Webhook-Id,
+        then acknowledge quickly and process asynchronously. Correlate Event-Id
+        across subscriptions, refetch current state for out-of-order events,
+        ignore confirmed self-writes, and reconcile periodically for missed
+        deliveries. Uninstall stops workers and removes credentials. [6]
+      </p>
+    </section>
+    <section>
+      <h2>Limits, retries and operations</h2>
+      <p>
+        Throttle independently per app/shop using response
+        extensions.cost.throttleStatus, currentlyAvailable and restoreRate; size
+        small batches and paginate reads. Handle GraphQL THROTTLED even on HTTP
+        200. Retry transient/network failures with bounded exponential backoff
+        and jitter; respect Retry-After when supplied. Inspect top-level errors
+        and mutation userErrors: validation/conflicts go to review, not endless
+        retries. Keep durable job deduplication by shop/entity/source-version,
+        reuse supported API idempotency keys, and check results after ambiguous
+        writes. Exhausted jobs enter a dead-letter queue with alerts and manual
+        replay. [5, 7]
+      </p>
+    </section>
+    <div class="refs">
+      <strong>Official Shopify references</strong><br /><a
+        href="https://shopify.dev/docs/apps/build/apis"
+        >1. Admin APIs</a
+      ><a
+        href="https://shopify.dev/docs/api/admin-graphql/2026-10/mutations/productSet"
+        >2. productSet</a
+      ><a
+        href="https://shopify.dev/docs/api/admin-graphql/2026-10/mutations/productVariantsBulkUpdate"
+        >3. Variant updates</a
+      ><a
+        href="https://shopify.dev/docs/api/admin-graphql/2026-10/mutations/inventorySetQuantities"
+        >4. Inventory quantities</a
+      ><a href="https://shopify.dev/docs/api/usage/idempotent-requests"
+        >5. Idempotency</a
+      ><a href="https://shopify.dev/docs/apps/build/webhooks/verify-deliveries"
+        >6. Signed deliveries / duplicates</a
+      ><a href="https://shopify.dev/docs/api/usage/limits">7. API limits</a>
+    </div>
+    <p class="foot">
+      Design proposal only. No merchant credentials, store mutations or Shopify
+      app implementation are included.
+    </p>
+  </body>
+</html>
