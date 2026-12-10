@@ -8,7 +8,7 @@ A small fictional home-goods shop built with Next.js App Router, strict TypeScri
 
 [Open the public storefront](https://ecomcore-storefront-six.vercel.app).
 
-Checked on 10 December 2026: the public listing shows all ten products, and two Arc mugs total $56.00 at regular prices or $44.00 with membership. The current public deployment uses the explicitly labelled demo checkout. A separate **EcomCore Assignment** Stripe sandbox has been created and its test status verified. Its test secret is stored as a server-only Vercel Production secret, with `CHECKOUT_MODE=stripe` and the public `SITE_URL` configured. The redeploy is awaiting Vercel identity verification, so Stripe-hosted success/cancellation remain unverified.
+Verified on 10 December 2026: the public deployment uses Stripe-hosted **TEST Checkout** in the isolated **EcomCore Assignment** sandbox. Two Arc mugs total **$56.00 regular** or **$44.00 with membership**. The hosted regular-price cancellation returned to the saved bag; an official Stripe test-card payment completed at $44.00 and the server-confirmed success page showed the same amount. No real charge or order was created. See [verification](docs/verification.md) for the checks and limitations.
 
 ## Run locally
 
@@ -81,4 +81,4 @@ Next.js uses the supported Webpack/PostCSS build path. Tailwind provides utiliti
 - Integer cents keep the UI and checkout totals consistent. The server rebuilds Stripe line items from the catalog because browser data can be changed.
 - The Shopify proposal is separate from the storefront: it describes a merchant integration without pretending to implement a real sync service.
 
-See [the walkthrough](docs/walkthrough.md) for the file map and [verification](docs/verification.md) for results and the remaining hosted Stripe check. AI tools assisted implementation and testing.
+See [the walkthrough](docs/walkthrough.md) for the file map and [verification](docs/verification.md) for actual test results and limitations. AI tools assisted implementation and testing.

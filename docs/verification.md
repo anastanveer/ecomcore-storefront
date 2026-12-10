@@ -20,7 +20,7 @@ Local quality checks below were rerun on 10 December 2026. Stripe SDK mocks test
 
 ## Desktop and mobile browsers
 
-`npm run test:e2e`: **10 tests passed**, five per Chromium project at desktop and iPhone 13 mobile emulation. These cover catalog/detail navigation, unavailable products, membership toggling, stock boundaries, decrement/removal, reload persistence, empty bag, cancellation-return UI, recoverable checkout errors, corrupt storage, missing products, unverified success and direct invalid API requests. The cancelled return is simulated locally; no real Stripe cancellation round trip was tested. Mobile emulation is not a physical iPhone/Safari test.
+`npm run test:e2e`: **10 tests passed**, five per Chromium project at desktop and iPhone 13 mobile emulation. These cover catalog/detail navigation, unavailable products, membership toggling, stock boundaries, decrement/removal, reload persistence, empty bag, cancellation-return UI, recoverable checkout errors, corrupt storage, missing products, unverified success and direct invalid API requests. The automated cancellation-return check is simulated locally; the separate public Stripe cancellation round trip is recorded below. Mobile emulation is not a physical iPhone/Safari test.
 
 Desktop and 390px mobile listing screenshots were captured and visually inspected. A further listing/detail/cart sweep at 320, 390, 768 and 1440px found no horizontal overflow or uncaught page errors. No horizontal overflow was found in the scripted viewport checks. No uncaught page error appeared during the listing captures. Cart and detail screens were also inspected during final review.
 
@@ -38,36 +38,32 @@ The earlier `npm audit` reported **zero vulnerabilities**; dependencies have not
 
 ## Public storefront and sandbox setup - 10 December 2026
 
-- Public URL: [ecomcore-storefront-six.vercel.app](https://ecomcore-storefront-six.vercel.app). It loaded successfully in Chrome, showing all ten products and a disabled out-of-stock lamp.
-- Public cart: two Arc mugs showed **$56.00 regular**. Selecting membership changed the total immediately to **$44.00**, with **$12.00** savings.
-- The public checkout button currently says **Continue to demo checkout**. This is the optional simulation, not Stripe-hosted Checkout.
-- Created an isolated Stripe sandbox named **EcomCore Assignment**, with **Copy live account to sandbox** switched off. Verified the dashboard's **[Test]** title, `/test/` URL and **Sandbox** banner. Used the sandbox's existing test secret, validated its `sk_test_` prefix privately, and stored it in the existing Vercel project as a non-revealable Production Secret.
-- Confirmed the existing `ars-developer/ecomcore-storefront` project points to the requested public domain. Saved Production `STRIPE_SECRET_KEY` as **Secret**, plus `CHECKOUT_MODE=stripe` and `SITE_URL=https://ecomcore-storefront-six.vercel.app` as **Config**. No other project or shared environment variables were changed.
-- Requested a Production redeploy of the existing source with the latest project settings. Vercel presented **Verify Your Identity** (authenticator code or passkey). The redeploy has not been confirmed and the public mode has not yet been changed; user authentication is required.
-- The implementation and Shopify PDF remain unchanged. The PDF's working-tree Git hash matches the committed file.
+- Public URL: [ecomcore-storefront-six.vercel.app](https://ecomcore-storefront-six.vercel.app). Chrome loaded all ten products, including the disabled out-of-stock lamp.
+- Created an isolated Stripe sandbox named **EcomCore Assignment**, with **Copy live account to sandbox** switched off. Verified the dashboard's **[Test]** title, `/test/` URL and **Sandbox** banner.
+- Stored its test secret in the existing `ars-developer/ecomcore-storefront` Vercel project as a server-only, non-revealable Production **Secret**. Saved Production `CHECKOUT_MODE=stripe` and `SITE_URL=https://ecomcore-storefront-six.vercel.app` as **Config**. No other project or shared variables were changed.
+- After the user completed Vercel identity verification, the Production redeploy reached **Ready** at approximately **16:50 Dubai time**. Deployment `DA44mvGb2vjo5oev6jqqkL3JA2oC` uses source commit `0f21a8d` and is assigned to the public domain. The checkout button now reads **Continue to test checkout**.
+- Vercel built successfully with non-blocking warnings about the open-ended Node engine range, its npm `cache-dir` configuration and ESLint 9's support status. ESLint 9 remains pinned for compatibility with the installed Next lint plugins; no dependencies were changed during payment verification.
+- The implementation and Shopify PDF remain unchanged during sandbox setup and hosted verification.
 - No live Stripe settings, real customers, payouts or payment data were modified. No employer email was sent.
 
-## Stripe-hosted test checkout - still unverified
+## Stripe-hosted test checkout - verified 10 December 2026
 
-The sandbox secret and Production configuration are saved. Redeployment is blocked on Vercel identity verification. Hosted redirect, test-card payment, server-confirmed success and the Stripe cancellation round trip have **not** been verified. Local tests and the demo flow do not substitute for these checks.
+These checks were performed manually against the public deployment in Chrome, using Stripe's hosted Checkout rather than the optional simulation:
 
-Remaining checks after user authentication:
+1. Added two **Arc ceramic mugs**. The cart showed **$56.00 regular**, membership off. Stripe's page showed **Sandbox**, quantity **2**, **$28.00 each** and total **$56.00**; the session had a test prefix.
+2. Used Stripe's **Back to EcomCore Assignment** control. It returned to `/cart?checkout=cancelled`, displayed the cancellation notice, and preserved both mugs, membership off and the **$56.00** total.
+3. Selected membership. The cart immediately showed **$44.00** and **$12.00** savings. A new Stripe Sandbox Checkout showed quantity **2**, **$22.00 each** and total **$44.00**.
+4. Completed that one-time sandbox payment using the official `4242 4242 4242 4242` test card, future expiry `12/34`, CVC `123` and fictional contact/cardholder details. Saving payment information was left unchecked. No real card or subscription was used.
+5. Stripe returned to the public success route. The server-confirmed page displayed **A good test, complete.** and **Stripe confirmed a test payment of $44.00**, with the explicit message that no real payment was taken and no order will be fulfilled.
+6. The bag still contained two items on the success page, as designed. **Clear my demo bag** changed the count to zero and became disabled (**Bag cleared**). Opening the bag showed the empty-cart state.
 
-1. Complete the pending Vercel Production redeploy, confirm it is Ready and reopen the public URL.
-2. Add two Arc mugs. Confirm regular total $56.00; choose membership and confirm $44.00.
-3. Start checkout and verify Stripe's test/sandbox indicator, two mugs and $44.00 before entering any payment details.
-4. Use the official test card `4242 4242 4242 4242`, future expiry `12/34`, CVC `123` and fictional test details. No real card details.
-5. Confirm the server-verified test-success page shows $44.00. Check that the bag remains until explicitly cleared. No real order is created.
-6. Repeat at regular prices ($56.00), cancel using Stripe's back control, and verify the bag, quantities and membership selection are preserved.
-
-Missing/live-key rejection is covered by unit/API tests; no live Stripe key was used.
+Missing/live-key rejection remains covered by unit/API tests; no live key was used. The hosted payment was checked on desktop Chrome. Responsive desktop/mobile application flows were tested separately as described above; the hosted Stripe form was not tested on a physical mobile device. Mock stock is not reserved or decremented, and successful test payment does not implement order fulfilment.
 
 Official references: [Stripe test cards](https://docs.stripe.com/testing), [hosted Checkout](https://docs.stripe.com/checkout/quickstart), [session creation](https://docs.stripe.com/api/checkout/sessions/create).
 
 ## Final review before submission
 
 - Review the design, assumptions, code and one-page Shopify proposal.
-- Complete the real test Checkout steps above and record the result.
 - Practise the walkthrough until you can explain it without notes.
 - Confirm `.env.local`, `node_modules`, `.next` and test artifacts are not tracked.
 - Review `git diff` and `git status`; ensure the hiring team can access the submitted repository link.
