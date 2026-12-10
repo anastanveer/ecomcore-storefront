@@ -4,6 +4,12 @@ A small fictional home-goods shop built with Next.js App Router, strict TypeScri
 
 ![Forme storefront desktop preview](docs/storefront-preview.png)
 
+## Live preview
+
+[Open the public storefront](https://ecomcore-storefront-six.vercel.app).
+
+Checked on 10 December 2026: the public listing shows all ten products, and two Arc mugs total $56.00 at regular prices or $44.00 with membership. The current public deployment uses the explicitly labelled demo checkout. A separate **EcomCore Assignment** Stripe sandbox has been created and its test status verified; configuring the Vercel test secret and verifying Stripe-hosted success/cancellation remain pending Vercel sign-in.
+
 ## Run locally
 
 Node.js **20.19+** (or a current supported LTS), npm and a Stripe test account for payments.

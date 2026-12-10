@@ -1,6 +1,6 @@
 # Verification and final review
 
-Results are recorded honestly below after running the checks. Stripe SDK mocks test our request construction, not Stripe's hosted payment service.
+Local quality checks below were rerun on 10 December 2026. Stripe SDK mocks test our request construction, not Stripe's hosted payment service.
 
 ## Lint
 
@@ -34,11 +34,23 @@ The PDF is **one A4 page**. Its rendered page was inspected for clipping, overla
 
 ## Dependency and repository checks
 
-`npm audit` reported **zero vulnerabilities** at verification time. Formatting and Git whitespace checks passed. `.env.example` is included; no real Stripe secret was supplied or saved. `.env.local`, dependencies, build output and test artifacts are ignored. No employer submission has been sent.
+The earlier `npm audit` reported **zero vulnerabilities**; dependencies have not changed since that check. It was not rerun during the sandbox setup. Formatting and Git whitespace checks passed. Only `.env.example` is tracked. A fresh scan of tracked text files found no credential-like strings. No Stripe secret value was revealed, copied or saved during the sandbox setup. `.env.local`, dependencies, build output and test artifacts are ignored. No employer submission has been sent.
 
-## Stripe test checkout — manual check still required
+## Public storefront and sandbox setup - 10 December 2026
 
-No Stripe test secret was supplied to this task. The real hosted redirect, card payment, confirmed success result and Stripe cancellation round trip have not been verified.
+- Public URL: [ecomcore-storefront-six.vercel.app](https://ecomcore-storefront-six.vercel.app). It loaded successfully in Chrome, showing all ten products and a disabled out-of-stock lamp.
+- Public cart: two Arc mugs showed **$56.00 regular**. Selecting membership changed the total immediately to **$44.00**, with **$12.00** savings.
+- The public checkout button currently says **Continue to demo checkout**. This is the optional simulation, not Stripe-hosted Checkout.
+- Created an isolated Stripe sandbox named **EcomCore Assignment**, with **Copy live account to sandbox** switched off. Verified the dashboard's **[Test]** title, `/test/` URL and **Sandbox** banner. The sandbox API-key page is available; no secret value has been revealed or copied.
+- Vercel is not signed in in the selected browser profile. Its GitHub sign-in page requires user authentication before server environment variables or deployment can be changed. No Vercel environment variables have been modified in this run.
+- The implementation and Shopify PDF remain unchanged. The PDF's working-tree Git hash matches the committed file.
+- No live Stripe settings, real customers, payouts or payment data were modified. No employer email was sent.
+
+## Stripe-hosted test checkout - still unverified
+
+The test secret has not yet been configured in Vercel. Hosted redirect, test-card payment, server-confirmed success and the Stripe cancellation round trip have **not** been verified. Local tests and the demo flow do not substitute for these checks.
+
+Remaining steps: sign in to the existing Vercel project, securely configure the sandbox secret, set `CHECKOUT_MODE=stripe` and `SITE_URL=https://ecomcore-storefront-six.vercel.app`, redeploy, and perform the following checks using only the sandbox and official test card.
 
 1. Copy `.env.example` to `.env.local`, set a real **test** secret and the correct `SITE_URL`, then restart the app. Never use a live key.
 2. Add two Arc mugs. Confirm regular total $56.00; choose membership and confirm $44.00.
