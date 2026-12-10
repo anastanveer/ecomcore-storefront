@@ -2,6 +2,8 @@
 
 A small fictional home-goods shop built with Next.js App Router, strict TypeScript and Tailwind CSS. Ten products, product details, a persistent bag, immediate member pricing and Stripe-hosted **test** checkout. No accounts, database or real inventory.
 
+![Forme storefront desktop preview](docs/storefront-preview.png)
+
 ## Run locally
 
 Node.js **20.19+** (or a current supported LTS), npm and a Stripe test account for payments.
