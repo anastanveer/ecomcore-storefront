@@ -17,13 +17,13 @@ export function AddToCart({ product }: { product: Product }) {
           updateQuantity(product.sku, quantity + 1);
           setMessage(`${product.name} added to your bag.`);
         }}
-        aria-label={`Add ${product.name} to bag`}
+        aria-label={`Buy now: ${product.name}`}
       >
         {product.stock === 0
           ? "Out of stock"
           : full
             ? "All available stock in bag"
-            : "Add to bag"}
+            : "Buy now"}
         <span aria-hidden="true">{full ? "—" : "+"}</span>
       </button>
       <p className="sr-only" role="status">

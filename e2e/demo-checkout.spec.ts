@@ -4,11 +4,11 @@ test("labelled demo uses member prices and completes without claiming a payment"
 }) => {
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Add Arc ceramic mug to bag", exact: true })
+    .getByRole("button", { name: "Buy now: Arc ceramic mug", exact: true })
     .click();
   await page
     .getByRole("button", {
-      name: "Add Ripple glass carafe to bag",
+      name: "Buy now: Ripple glass carafe",
       exact: true,
     })
     .click();
@@ -59,7 +59,7 @@ test("back navigation keeps the bag and invalid demo requests are rejected", asy
 }) => {
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Add Arc ceramic mug to bag", exact: true })
+    .getByRole("button", { name: "Buy now: Arc ceramic mug", exact: true })
     .click();
   await page.goto("/cart");
   await page

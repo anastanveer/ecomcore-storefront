@@ -6,7 +6,7 @@ test("catalog, detail, stock controls, pricing, persistence, removal and cancell
   await expect(page.locator(".product-card")).toHaveCount(10);
   await expect(
     page.getByRole("button", {
-      name: "Add Column table light to bag",
+      name: "Buy now: Column table light",
       exact: true,
     }),
   ).toBeDisabled();
@@ -22,7 +22,7 @@ test("catalog, detail, stock controls, pricing, persistence, removal and cancell
     "Arc ceramic mug",
   );
   await page
-    .getByRole("button", { name: "Add Arc ceramic mug to bag", exact: true })
+    .getByRole("button", { name: "Buy now: Arc ceramic mug", exact: true })
     .click();
   await page.getByRole("link", { name: /Bag 1/ }).click();
   const summary = page.getByRole("complementary", { name: "Order summary" });
@@ -83,7 +83,7 @@ test("checkout failure is recoverable and retains the cart", async ({
 }) => {
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Add Arc ceramic mug to bag", exact: true })
+    .getByRole("button", { name: "Buy now: Arc ceramic mug", exact: true })
     .click();
   await page.goto("/cart");
   await page.route("**/api/checkout", async (route) =>
